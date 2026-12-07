@@ -64,7 +64,7 @@ export async function handleNotes(request, response, id) {
       return;
     }
     if (id !== null && method === 'GET') {
-      const out = await db('?select=id,title,body&id=eq.' + id, 'GET');
+      const out = await db('?select=id,title,body&id=eq.' + id + '&owner_id=eq.' + auth.userId, 'GET');
       if (out.status !== 200) throw new Error('db');
       if (!out.rows.length) { response.status(404).json({ error: 'NOT_FOUND' }); return; }
       response.status(200).json(clean(out.rows[0]));
@@ -77,14 +77,14 @@ export async function handleNotes(request, response, id) {
         response.status(400).json({ error: 'INVALID_NOTE' });
         return;
       }
-      const out = await db('?id=eq.' + id, 'PATCH', { title: data.title, body: data.body });
+      const out = await db('?id=eq.' + id + '&owner_id=eq.' + auth.userId, 'PATCH', { title: data.title, body: data.body });
       if (out.status !== 200) throw new Error('db');
       if (!out.rows.length) { response.status(404).json({ error: 'NOT_FOUND' }); return; }
       response.status(200).json(clean(out.rows[0]));
       return;
     }
     if (id !== null && method === 'DELETE') {
-      const out = await db('?id=eq.' + id, 'DELETE');
+      const out = await db('?id=eq.' + id + '&owner_id=eq.' + auth.userId, 'DELETE');
       if (out.status !== 200) throw new Error('db');
       if (!out.rows.length) { response.status(404).json({ error: 'NOT_FOUND' }); return; }
       response.status(200).json({ id });
