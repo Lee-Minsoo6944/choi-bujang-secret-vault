@@ -44,20 +44,18 @@
     </section>
   </main>
   <script type="module">
-    const SUPABASE = 'https://ncupxuijuuhlpcnxnxsj.supabase.co';
-    const PUBLISHABLE = 'sb_publishable_5KGVDoWHdXB6aoKX_Gg-pQ_TGqELa-9';
     const $ = (id) => document.getElementById(id);
     let session = JSON.parse(sessionStorage.getItem('aleph.session') || 'null');
     const say = (text) => { $('msg').textContent = text; };
 
     async function authCall(path, payload) {
-      const response = await fetch(SUPABASE + '/auth/v1/' + path, {
+      const response = await fetch('/api/auth', {
         method: 'POST',
-        headers: { apikey: PUBLISHABLE, 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: path.startsWith('token') ? 'login' : 'signup', ...payload }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.msg || data.error_description || data.message || '요청이 거부되었습니다.');
+      if (!response.ok) throw new Error(data.error || '요청이 거부되었습니다.');
       return data;
     }
     async function api(path, method = 'GET', payload) {
