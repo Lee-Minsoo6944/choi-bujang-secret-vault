@@ -1,0 +1,11 @@
+{
+  "schema": "web-injection.patterns.v1",
+  "source": "MITRE ATT&CK T1190",
+  "patterns": [
+    {
+      "name": "같은 주소의 주입 표기 반복",
+      "condition": "level>=10, 같은 주소의 주입 표기 반복 count>=8",
+      "basis": "T1190 공개 웹 애플리케이션 악용: SQL·스크립트·경로 이탈 표기의 반복 요청"
+    }
+  ]
+}
