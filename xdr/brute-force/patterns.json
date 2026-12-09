@@ -1,0 +1,16 @@
+{
+  "schema": "brute-force.patterns.v1",
+  "source": "MITRE ATT&CK T1110",
+  "patterns": [
+    {
+      "name": "같은 주소 로그인 실패 연속",
+      "condition": "level>=10, 로그인 실패 count>=15, 성공 없음",
+      "basis": "T1110 짧은 시간 같은 주소의 로그인 실패 연속"
+    },
+    {
+      "name": "여러 계정에 같은 비밀번호 대입",
+      "condition": "level>=10, 한 주소가 계정 5개 이상에 시도",
+      "basis": "T1110.003 비밀번호 스프레이: 여러 계정에 같은 비밀번호 대입"
+    }
+  ]
+}
