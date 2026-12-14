@@ -1,0 +1,21 @@
+{
+  "schema": "persistence.patterns.v1",
+  "source": "MITRE ATT&CK T1543, T1053",
+  "patterns": [
+    {
+      "name": "임시 폴더 실행 파일을 가리키는 서비스·예약 작업",
+      "condition": "level>=10, 경로가 Temp 폴더",
+      "basis": "T1543/T1053 임시 폴더의 프로그램을 서비스·예약 작업으로 등록"
+    },
+    {
+      "name": "시작 폴더에 낯선 프로그램 추가",
+      "condition": "level>=10, Startup 폴더 경로",
+      "basis": "T1547 시작 폴더 항목으로 지속성 확보"
+    },
+    {
+      "name": "서명 없는 서비스 등록",
+      "condition": "level>=10, 서명 없음 또는 연속 3건 이상",
+      "basis": "T1543.003 서명 없는 새 서비스 등록"
+    }
+  ]
+}
