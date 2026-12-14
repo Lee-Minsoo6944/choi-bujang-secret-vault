@@ -12,8 +12,9 @@
   "allowedRoutes": [
     "GET /api/notes/:id",
     "PUT /api/notes/:id",
-    "DELETE /api/notes/:id"
+    "DELETE /api/notes/:id",
+    "POST /api/restore"
   ],
   "originalApiUrl": "https://ncupxuijuuhlpcnxnxsj.supabase.co/rest/v1/notes",
-  "restoreRoute": null
+  "restoreRoute": "POST /api/restore"
 }
