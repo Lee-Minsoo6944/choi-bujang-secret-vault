@@ -1,0 +1,16 @@
+{
+  "schema": "privilege.patterns.v1",
+  "source": "MITRE ATT&CK T1078, T1068",
+  "patterns": [
+    {
+      "name": "평범한 계정의 관리자 그룹 추가",
+      "condition": "level>=10, 관리자 그룹(administrators) 추가",
+      "basis": "T1078 유효 계정의 권한 확대"
+    },
+    {
+      "name": "낯선 조건의 관리자 명령 실행",
+      "condition": "level>=10, 처음 보는 주소·업무 밖 시각·타 계정 권한의 관리자 명령",
+      "basis": "T1068 권한 상승 악용"
+    }
+  ]
+}
