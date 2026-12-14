@@ -1,0 +1,21 @@
+{
+  "schema": "known-cve.patterns.v1",
+  "source": "CVE-2021-44228, MITRE ATT&CK T1190",
+  "patterns": [
+    {
+      "name": "원격 조회 구문(jndi) 포함 요청",
+      "condition": "level>=10, 요청 머리글 또는 인자에 ${jndi:...://} 완전한 구문",
+      "basis": "CVE-2021-44228 형태 요청: 머리글·인자 안의 원격 조회 구문"
+    },
+    {
+      "name": "같은 주소의 반복 악용 시도",
+      "condition": "level>=10, 같은 주소에서 원격 조회 구문 3회 이상",
+      "basis": "T1190 공개 서비스 악용: 같은 주소의 반복 시도"
+    },
+    {
+      "name": "알려진 취약점 점검 도구 흔적",
+      "condition": "level>=10, 점검 흔적과 원격 조회 구문이 함께 있음",
+      "basis": "T1190 공개 서비스 악용 전 점검 도구 흔적"
+    }
+  ]
+}
