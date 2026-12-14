@@ -1,0 +1,11 @@
+{
+  "name": "BYTE BACK 자료실",
+  "short_name": "자료실",
+  "description": "로그인과 등록 기기 승인 뒤에만 열리는 내 가상 자료실",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101a28",
+  "theme_color": "#101a28",
+  "lang": "ko"
+}
