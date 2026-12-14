@@ -1,0 +1,15 @@
+{
+  "version": "policy-backup-1",
+  "ruleIds": [
+    "device_registered",
+    "step_up_required",
+    "resource_zones"
+  ],
+  "allowedRoutes": [
+    "GET /api/notes/:id",
+    "PUT /api/notes/:id",
+    "DELETE /api/notes/:id",
+    "POST /api/restore"
+  ],
+  "sha256": "f54bca0774ccae1d37497a99ac77883a69eb911c2db0b039dd015f9ec55ea865"
+}
