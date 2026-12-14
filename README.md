@@ -68,6 +68,7 @@
 ## 11단계: 나만의 접속 앱을 완성합니다
 
 - 설치형 웹앱: `public/manifest.webmanifest`(앱 이름·standalone), `public/sw.js`와 `public/offline.html`(오프라인 안내만 제공하고 보호 자료·토큰은 캐시하지 않음).
-- 기기 승인 상태 화면(`public/index.html`의 「기기 승인 상태」): 로그인 뒤 `GET /api/device`(`src/device-status.mjs`)가 서버에서 판단한 결과가 `registered`일 때만 기존 자료실을 엽니다. 승인 전에는 보호 자료를 표시하지 않습니다. 설치 표시나 승인 버튼만으로 권한을 주지 않으며, 기기 키·토큰은 브라우저 저장소에 넣지 않습니다(로그인 세션은 기존처럼 sessionStorage의 접근 토큰만).
+- 기기 승인 상태 화면(`public/index.html`의 「기기 승인 상태」): 로그인 뒤 `GET /api/device`(`src/device-status.mjs`)가 서버에서 판단한 결과가 `registered`일 때만 기존 자료실을 엽니다. 승인 전에는 보호 자료를 표시하지 않습니다. 설치 표시나 승인 버튼만으로 권한을 주지 않으며, 기기 키·토큰은 브라우저 저장소에 넣지 않습니다(로그인 접근 토큰도 sessionStorage 없이 메모리 변수로만 유지합니다).
 - 서버는 운영 엔진이 붙인 `x-aleph-device-id`가 서버 환경변수 `REGISTERED_DEVICE_IDS`(이름만 적습니다. 값은 Vercel 비밀 입력란에서 설정)에 있을 때만 `registered`로 답합니다. 목록이 없으면 승인 대기입니다.
+- 자료 API(`src/notes-api.mjs`)도 로그인 확인 뒤 같은 서버 판단(`approvalFor`)으로 등록 기기가 아니면 자료 조회 전에 403으로 거부합니다.
 - 확인: 승인 전에는 자료가 보이지 않는지, 등록된 기기에서는 기존 화면이 열리는지 직접 확인합니다. 둘 다 **미실행**입니다.
