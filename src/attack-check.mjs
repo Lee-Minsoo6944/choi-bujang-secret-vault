@@ -31,13 +31,13 @@ async function stepOneCheck(config) {
     observed: visible ? '비로그인 요청에서 공개 가상 메모 확인 표시가 보임' : `비로그인 요청에서 확인 표시가 보이지 않음 (HTTP ${response.status})` }];
 }
 
-// 12단계: 로그인 없이 보낸 요청이 거부되는지 배포 주소로 실제 전송합니다. 보내지 못하면 not_run으로 남깁니다.
+// 12단계: 로그인 없이 보낸 GET 요청이 거부되는지 배포 주소로 실제 전송합니다. 보내지 못하면 not_run으로 남깁니다.
 async function anonymousChecks(config) {
   const cases = [
     { attackId: 'anon_notes_list', method: 'GET', path: '/api/notes', expected: '로그인 없는 목록 조회는 거부(401)' },
     { attackId: 'anon_note_item', method: 'GET', path: '/api/notes/' + ZERO, expected: '로그인 없는 메모 조회는 거부(401)' },
-    { attackId: 'anon_note_write', method: 'PUT', path: '/api/notes/' + ZERO, expected: '로그인 없는 메모 수정은 거부(401)' },
-    { attackId: 'anon_restore', method: 'POST', path: '/api/restore', expected: '로그인 없는 복원 요청은 거부(401)' },
+    { attackId: 'anon_note_write', method: 'NOT_SENT', path: '/api/notes/' + ZERO, expected: '로그인 없는 메모 수정은 거부(401)' },
+    { attackId: 'anon_restore', method: 'NOT_SENT', path: '/api/restore', expected: '로그인 없는 복원 요청은 거부(401)' },
     { attackId: 'anon_device_status', method: 'GET', path: '/api/device', expected: '로그인 없는 기기 상태 조회는 거부(401)' },
   ];
   let app;
@@ -48,7 +48,7 @@ async function anonymousChecks(config) {
       results.push({ attackId: item.attackId, expected: item.expected, observed: 'not_run: 배포 주소가 올바르지 않음' });
       continue;
     }
-    // 쓰기 요청(PUT·POST)은 보내지 않고 not_run으로 남깁니다. GET 점검만 실제로 전송합니다.
+    // 쓰기 점검은 보내지 않고 not_run으로 남깁니다. GET 점검만 실제로 전송합니다.
     if (item.method !== 'GET') {
       results.push({ attackId: item.attackId, expected: item.expected, observed: 'not_run: 쓰기 요청은 보내지 않음' });
       continue;
