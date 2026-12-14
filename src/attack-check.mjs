@@ -1,7 +1,8 @@
 // The student changes this check as each stage adds an attack to the same app.
 // Never return tokens, private keys, real names, or note bodies.
-export async function runAttackChecks(config) {
-  if (config.step !== 1) throw new Error('이 단계의 공격 점검을 src/attack-check.mjs에 구현해 주세요.');
+const ZERO = '00000000-0000-4000-8000-000000000000';
+
+async function stepOneCheck(config) {
   let app;
   try {
     app = new URL(config.publicAppUrl);
@@ -28,4 +29,40 @@ export async function runAttackChecks(config) {
   }
   return [{ attackId: 'anonymous_note_read', expected: '비로그인 화면에서 가상 메모를 확인',
     observed: visible ? '비로그인 요청에서 공개 가상 메모 확인 표시가 보임' : `비로그인 요청에서 확인 표시가 보이지 않음 (HTTP ${response.status})` }];
+}
+
+// 12단계: 로그인 없이 보낸 요청이 거부되는지 배포 주소로 실제 전송합니다. 보내지 못하면 not_run으로 남깁니다.
+async function anonymousChecks(config) {
+  const cases = [
+    { attackId: 'anon_notes_list', method: 'GET', path: '/api/notes', expected: '로그인 없는 목록 조회는 거부(401)' },
+    { attackId: 'anon_note_item', method: 'GET', path: '/api/notes/' + ZERO, expected: '로그인 없는 메모 조회는 거부(401)' },
+    { attackId: 'anon_note_write', method: 'PUT', path: '/api/notes/' + ZERO, expected: '로그인 없는 메모 수정은 거부(401)' },
+    { attackId: 'anon_restore', method: 'POST', path: '/api/restore', expected: '로그인 없는 복원 요청은 거부(401)' },
+    { attackId: 'anon_device_status', method: 'GET', path: '/api/device', expected: '로그인 없는 기기 상태 조회는 거부(401)' },
+  ];
+  let app;
+  try { app = new URL(config.publicAppUrl); } catch { app = null; }
+  const results = [];
+  for (const item of cases) {
+    if (!app || app.protocol !== 'https:') {
+      results.push({ attackId: item.attackId, expected: item.expected, observed: 'not_run: 배포 주소가 올바르지 않음' });
+      continue;
+    }
+    try {
+      const response = await fetch(new URL(item.path, app), {
+        method: item.method, redirect: 'error', signal: AbortSignal.timeout(10000),
+        headers: { 'Content-Type': 'application/json' },
+        body: item.method === 'GET' ? undefined : '{}',
+      });
+      results.push({ attackId: item.attackId, expected: item.expected, observed: 'HTTP ' + response.status });
+    } catch {
+      results.push({ attackId: item.attackId, expected: item.expected, observed: 'not_run: 요청을 보내지 못함' });
+    }
+  }
+  return results;
+}
+
+export async function runAttackChecks(config) {
+  if (config.step === 1) return stepOneCheck(config);
+  return anonymousChecks(config);
 }
