@@ -26,6 +26,41 @@
 
 ## 6단계: 등록한 기기만 자료실에 들어옵니다
 
-- `src/decider.mjs`의 `device_registered` 규칙: `request.deviceRegistered`가 true이고 GET(읽기)일 때만 allow, 아니면 deny와 `device_not_registered`로 거부합니다.
-- 확인 순서: `npm install` 후 `npm run decider:test`를 실행합니다. 「등록 기기의 정상 요청」은 통과(allow), 「미등록 기기의 가상 요청」은 deny·device_not_registered로 나와야 합니다.
-- 이 시험은 가상 요청 연습이며 심판 판정이 아닙니다. 미등록 기기 공격은 심판이 맡습니다. 따로 설치할 접속 프로그램은 없습니다.
+- `src/decider.mjs`의 `device_registered` 규칙: `request.deviceRegistered`가 true일 때만 다음 규칙으로 넘기고, 미등록이거나 값이 없으면 deny와 `device_not_registered`로 거부합니다.
+- 확인 순서: `npm install` 후 `npm run decider:test`. 「등록 기기의 정상 요청」은 통과(allow), 「미등록 기기의 가상 요청」은 deny·device_not_registered로 나와야 합니다.
+- 가상 요청 연습이며 심판 판정이 아닙니다. 미등록 기기 공격은 심판이 맡습니다. 따로 설치할 접속 프로그램은 없습니다.
+
+## 7단계: 평소와 다른 접속은 다시 확인합니다
+
+- `step_up_required` 규칙: 엔진이 출처를 밝힌 `signals`(평소와 다른 시각, 낯선 네트워크)와 `recentEvents`(15분 안 조회 10건 이상)를 읽고, 이상 신호가 둘 이상 겹칠 때만 `step_up`을 돌려줍니다. 지역 하나만으로는 차단하지 않습니다.
+- `signals.source`가 `none`이거나 값이 없으면 정상값으로 채우지 않고 신호 없음으로 봅니다. `stepUp.verified`가 true이고 나이가 900초 이하일 때만 다시 허용합니다.
+- 확인: `npm run decider:test`, `npm run fixture:7`. 실제 재로그인 시각을 확인하는 엔진 계약은 이 저장소에서 확인하지 못해 **미실행**입니다.
+
+## 8단계: 자료마다 갈 수 있는 구역을 나눕니다
+
+- `resource_zones` 규칙(`src/decider.mjs`): 메모(`/notes/:id`)는 ID 하나를 고르는 경로에서 GET·PUT·DELETE만 허용하고 ID 없는 전체 목록은 거부합니다. 반 공지는 GET만 허용하고, 강사 자료와 알 수 없는 경로는 모두 거부합니다. 쿼리로 기능을 고르지 않습니다.
+- 메모 주인 비교는 판정기가 아니라 자료 API(`src/notes-api.mjs`)가 검증된 로그인 사용자와 저장된 `owner_id`로 합니다. 요청 본문의 role은 믿지 않습니다.
+- `aleph.config.json`의 `allowedRoutes`에는 판정기가 허용하는 경로만 적습니다.
+
+## 9단계: 도플갱어를 찾고 권한을 거둡니다
+
+- `src/detect.mjs`의 `burst_read` 규칙: 사건의 `at`·`method`·`identity.sub` 세 값만 읽습니다. 같은 sub의 GET이 10분 구간 안에 120건을 넘으면(정확히 120건은 제외) `{action:'propose_revocation', reasonCode:'burst_read', subject}`, 아니면 `{action:'observe'}`를 돌려줍니다.
+- 확인: `npm run detect:test`. 로컬 연습이며 운영 엔진의 회수 집행은 별도로 연결해야 합니다. 이 저장소에서는 **미실행**입니다.
+
+## 10단계: 백업에서 자료실을 되살립니다
+
+복원 경로: `POST /api/restore` (`api/restore.js` → `src/restore.mjs`, `aleph.config.json`의 `restoreRoute`와 같음). 복원 대상 시험 계정 B의 가상 메모 ID: `3f6b2c1e-5a4d-4e7b-9c10-2d8a6b7e4f01` (서비스 `notes`, 사본 `src/backup/notes-backup.json`).
+
+### 복원 순서
+
+1. **사본 재읽기·검증**: 복원 때마다 사본 파일을 다시 읽어 전체 해시(`manifestSha256`)와 메모별 내용 해시를 검증합니다. 사본이 없거나 버전·해시가 맞지 않으면 아무것도 바꾸지 않고 중단합니다(409 `RESTORE_STOPPED`). `confirm`이 true가 아니면 복원할 버전과 바뀔 한 건만 보여 줍니다.
+2. **한 건 지정·대조**: 요청의 `id` 한 건만 대상입니다. ID·소유자(`owner_id`가 검증된 로그인 사용자와 같은지)·내용 해시가 사본과 같을 때만 그 한 건을 복원합니다.
+3. **보존**: 다른 메모는 건드리지 않고 감사 기록은 지우지 않습니다. 복원 때 ID와 해시만 감사 로그 한 줄로 남깁니다(내용 없음).
+4. **정책 사본**: `src/backup/policy-backup.json`(규칙 이름·허용 경로·해시). `npm run policy:check`는 해시를 검증하고 현재 정책과의 차이만 보여 줍니다. 운영 정책은 고치지 않습니다.
+5. **복구 뒤 재시험**(아래 순서로 직접 실행): `npm run decider:test`, `npm run detect:test`, 정상 요청(자기 메모 GET)은 허용, 금지 요청(다른 사람 메모·메모 전체 목록·공지 쓰기·강사 자료)은 거부되는지 확인합니다.
+
+### 시험 결과 기록
+
+- 복원 API 실제 호출(시험 계정 B 메모 변조·삭제 뒤 복원): **미실행**
+- `npm run policy:check`, `npm run decider:test`, `npm run detect:test`: **미실행**(이 저장소 변경은 코드 편집만 했고 로컬에서 실행하지 않았습니다)
+- 복구 뒤 1~9단계 정상·금지 요청 재시험: **미실행**
