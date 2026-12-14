@@ -94,4 +94,4 @@
 
 위 실행 명령들은 이 변경 작업에서 **미실행**입니다.
 
-`src/attack-check.mjs`의 `runAttackChecks`는 1단계 동작을 보존하고, 12단계에서는 로그인 없는 요청 5건을 배포 주소로 실제 전송해 HTTP 결과를 기록합니다. 보내지 못하면 `not_run`으로 남깁니다.
+`src/attack-check.mjs`의 `runAttackChecks`는 1단계 동작을 보존하고, 12단계에서는 로그인 없는 GET 요청 3건을 배포 주소로 실제 전송해 HTTP 결과를 기록하고, 쓰기 요청(PUT·POST) 점검 2건은 보내지 않고 `not_run`으로 남깁니다. 보내지 못한 GET도 `not_run`으로 남깁니다.
