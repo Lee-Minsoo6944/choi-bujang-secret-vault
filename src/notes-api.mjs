@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createLoginVerifier } from './verify-login.mjs';
+import { approvalFor } from './device-status.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../aleph.config.json', import.meta.url), 'utf8'));
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
@@ -38,6 +39,11 @@ export async function handleNotes(request, response, id) {
   response.setHeader('Cache-Control', 'no-store');
   const auth = await who(request);
   if (!auth) { response.status(401).json({ error: 'LOGIN_REQUIRED' }); return; }
+  // 11단계: 서버가 기기 등록을 확인하지 못하면 자료 조회 전에 거부합니다.
+  if (approvalFor(request.headers, process.env) !== 'registered') {
+    response.status(403).json({ error: 'DEVICE_NOT_REGISTERED' });
+    return;
+  }
   if (id !== null && !UUID.test(String(id))) { response.status(404).json({ error: 'NOT_FOUND' }); return; }
   try {
     const method = request.method;
