@@ -48,11 +48,14 @@ async function anonymousChecks(config) {
       results.push({ attackId: item.attackId, expected: item.expected, observed: 'not_run: 배포 주소가 올바르지 않음' });
       continue;
     }
+    // 쓰기 요청(PUT·POST)은 보내지 않고 not_run으로 남깁니다. GET 점검만 실제로 전송합니다.
+    if (item.method !== 'GET') {
+      results.push({ attackId: item.attackId, expected: item.expected, observed: 'not_run: 쓰기 요청은 보내지 않음' });
+      continue;
+    }
     try {
       const response = await fetch(new URL(item.path, app), {
-        method: item.method, redirect: 'error', signal: AbortSignal.timeout(10000),
-        headers: { 'Content-Type': 'application/json' },
-        body: item.method === 'GET' ? undefined : '{}',
+        method: 'GET', redirect: 'error', signal: AbortSignal.timeout(10000),
       });
       results.push({ attackId: item.attackId, expected: item.expected, observed: 'HTTP ' + response.status });
     } catch {
