@@ -1,0 +1,21 @@
+{
+  "schema": "exfiltration.patterns.v1",
+  "source": "MITRE ATT&CK T1048, T1041",
+  "patterns": [
+    {
+      "name": "처음 보는 목적지로 대용량 전송",
+      "condition": "level>=10, 전송량 50MB 이상",
+      "basis": "T1048 대체 프로토콜을 통한 유출: 대용량 외부 전송"
+    },
+    {
+      "name": "대량 파일 한꺼번에 전송",
+      "condition": "level>=10, 파일 50건 이상",
+      "basis": "T1041 명령 통로를 통한 유출: 자료 묶음 전송"
+    },
+    {
+      "name": "같은 목적지 반복 전송",
+      "condition": "level>=10, 전송 반복 5회 이상",
+      "basis": "T1041 반복 전송으로 나눠 빼돌리기"
+    }
+  ]
+}
