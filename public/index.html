@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BYTE BACK | 로그인 자료실</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#101a28">
+  <meta name="application-name" content="BYTE BACK 자료실">
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; }
     body { margin: 0; min-height: 100vh; background: #101a28; color: #ecf4ff; }
@@ -33,6 +36,12 @@
       <input id="password" type="password" autocomplete="current-password" placeholder="비밀번호(8자 이상)" required>
       <div class="row"><button type="submit" id="login">로그인</button><button type="button" id="signup">가입</button></div>
     </form>
+    <section id="device" class="card" hidden>
+      <strong>기기 승인 상태</strong>
+      <span id="deviceState" role="status">확인 중입니다.</span>
+      <p>앱을 설치했다는 표시만으로 기기가 확인되지는 않습니다. 등록 기기 여부는 서버와 판정기가 정합니다. 오프라인에서는 보호 자료를 볼 수 없습니다.</p>
+      <div class="row"><button id="recheck" type="button">승인 상태 다시 확인</button></div>
+    </section>
     <section id="app" hidden>
       <div class="row"><span id="who"></span><button id="logout" type="button">로그아웃</button></div>
       <form id="add">
@@ -76,8 +85,24 @@
     }
     function render() {
       $('auth').hidden = !!session;
-      $('app').hidden = !session;
-      if (session) { $('who').textContent = '로그인됨'; load(); } else { $('notes').replaceChildren(); }
+      $('app').hidden = true;
+      $('device').hidden = !session;
+      if (session) { $('who').textContent = '로그인됨'; checkDevice(); } else { $('notes').replaceChildren(); }
+    }
+    // 승인 여부는 서버가 정합니다. 브라우저의 설치 표시나 버튼만으로 자료를 열지 않습니다.
+    async function checkDevice() {
+      let approved = false;
+      try {
+        const response = await fetch('/api/device', { headers: { Authorization: 'Bearer ' + session.access_token } });
+        if (response.status === 401) { signOut('로그인이 필요합니다.'); return; }
+        const data = await response.json().catch(() => ({}));
+        approved = response.ok && data.approval === 'registered';
+      } catch { approved = false; }
+      $('deviceState').textContent = approved
+        ? '서버가 이 기기를 등록 기기로 확인했습니다.'
+        : '승인 대기 중입니다. 서버가 이 기기를 등록 기기로 확인하기 전에는 보호 자료를 표시하지 않습니다.';
+      $('app').hidden = !approved;
+      if (approved) load(); else $('notes').replaceChildren();
     }
     async function load() {
       try {
@@ -125,6 +150,8 @@
         say('가입했습니다. 이메일 확인이 필요하면 메일의 링크를 누른 뒤 로그인하세요.');
       } catch (error) { say('가입 실패: ' + error.message); }
     };
+    $('recheck').onclick = () => { if (session) checkDevice(); };
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
     $('logout').onclick = () => signOut('로그아웃했습니다.');
     $('add').addEventListener('submit', async (event) => {
       event.preventDefault();
