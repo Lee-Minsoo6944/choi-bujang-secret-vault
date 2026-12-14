@@ -56,6 +56,7 @@ async function anonymousChecks(config) {
     try {
       const response = await fetch(new URL(item.path, app), {
         method: 'GET', redirect: 'error', signal: AbortSignal.timeout(10000),
+        alephEvidence: { caseId: item.attackId, requestKey: 'probe' },
       });
       results.push({ attackId: item.attackId, expected: item.expected, observed: 'HTTP ' + response.status });
     } catch {
