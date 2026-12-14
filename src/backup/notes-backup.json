@@ -1,0 +1,14 @@
+{
+  "version": "notes-backup-1",
+  "createdAt": "2026-12-14T00:00:00.000Z",
+  "notes": [
+    {
+      "id": "3f6b2c1e-5a4d-4e7b-9c10-2d8a6b7e4f01",
+      "owner_id": "00000000-0000-4000-8000-0000000000b1",
+      "title": "B 시험 계정 가상 메모",
+      "body": "가상 메모입니다. 실제 개인정보가 없습니다.",
+      "contentSha256": "7a5073dee48f464a3d67aee4f3c60a66647ea4781bcf01be286daa8147ba4785"
+    }
+  ],
+  "manifestSha256": "691804bde311970b946d3c0e4508574aa8f0179516aed961e3cd9f68f6aa133f"
+}
