@@ -34,6 +34,7 @@ function anomalyCount(request) {
 
 const NOTICE_NAMES = new Set(['notices', 'notice', 'announcements', 'announcement', 'class-notices', 'class-notice']);
 const INSTRUCTOR_NAMES = new Set(['instructor', 'instructors', 'teacher', 'teachers', 'admin', 'staff']);
+const RESTORE_NAMES = new Set(['restore']);
 const RESERVED_ID = new Set(['export', 'import', 'all', 'list', 'search', 'bulk', 'admin', 'new']);
 
 // 요청의 정확한 경로 모양만 봅니다. 쿼리와 요청 본문은 기능을 고르는 데 쓰지 않습니다.
@@ -47,6 +48,7 @@ function zoneOf(request) {
   const name = head.toLowerCase();
   if (name === 'notes') return { zone: 'note', hasId: id !== undefined, id };
   if (NOTICE_NAMES.has(name)) return { zone: 'notice' };
+  if (RESTORE_NAMES.has(name) && id === undefined) return { zone: 'restore' };
   if (INSTRUCTOR_NAMES.has(name)) return { zone: 'instructor' };
   return { zone: 'unknown' };
 }
@@ -61,6 +63,8 @@ function zoneAllows(request) {
       && !RESERVED_ID.has(found.id.toLowerCase()) && ['GET', 'PUT', 'DELETE'].includes(request.method);
   }
   if (found.zone === 'notice') return request.method === 'GET';
+  // 복원 경로는 POST 하나만 허용합니다. 소유자·해시 대조는 복원 API에서 합니다.
+  if (found.zone === 'restore') return request.method === 'POST';
   return false;
 }
 
