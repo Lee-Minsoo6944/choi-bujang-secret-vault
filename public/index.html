@@ -54,7 +54,7 @@
   </main>
   <script type="module">
     const $ = (id) => document.getElementById(id);
-    let session = JSON.parse(sessionStorage.getItem('aleph.session') || 'null');
+    let session = null; // 접근 토큰은 메모리 변수로만 유지합니다(저장소에 쓰지 않음).
     const say = (text) => { $('msg').textContent = text; };
 
     async function authCall(path, payload) {
@@ -79,7 +79,6 @@
     }
     function signOut(text) {
       session = null;
-      sessionStorage.removeItem('aleph.session');
       render();
       say(text || '');
     }
@@ -137,7 +136,6 @@
       try {
         const data = await authCall('token?grant_type=password', { email: $('email').value.trim(), password: $('password').value });
         session = { access_token: data.access_token };
-        sessionStorage.setItem('aleph.session', JSON.stringify(session));
         $('password').value = '';
         say('');
         render();
