@@ -72,3 +72,24 @@
 - 서버는 운영 엔진이 붙인 `x-aleph-device-id`가 서버 환경변수 `REGISTERED_DEVICE_IDS`(이름만 적습니다. 값은 Vercel 비밀 입력란에서 설정)에 있을 때만 `registered`로 답합니다. 목록이 없으면 승인 대기입니다.
 - 자료 API(`src/notes-api.mjs`)도 로그인 확인 뒤 같은 서버 판단(`approvalFor`)으로 등록 기기가 아니면 자료 조회 전에 403으로 거부합니다.
 - 확인: 승인 전에는 자료가 보이지 않는지, 등록된 기기에서는 기존 화면이 열리는지 직접 확인합니다. 둘 다 **미실행**입니다.
+
+## 12단계: 탈환 작전실을 완성합니다
+
+### 출처 구분
+- **제공 엔진(학생 몫 아님)**: ALEPH SDP 엔진(요청 중계, 신원·기기·경로 확인, 판정기 호출), 심판 서버, 시작 틀의 `scripts/decider-test.mjs`·`fixture-7.mjs`·`detect-test.mjs`·`bundle.mjs`·`xdr-run.mjs`, Supabase 로그인.
+- **학생 몫**: `src/decider.mjs`(`device_registered`·`step_up_required`·`resource_zones`), `src/detect.mjs`(`burst_read`), `src/notes-api.mjs`의 서버 검사, `src/restore.mjs`·`src/backup/`(복원), `src/device-status.mjs`·설치형 앱(`public/`), `src/status.mjs`(작전실 요약), `scripts/policy-check.mjs`·`scripts/retest-table.mjs`.
+
+### 탈환 작전실
+로그인 뒤 `public/index.html`의 「탈환 작전실」이 `GET /api/status`(`src/status.mjs`)의 응답을 그대로 보여 줍니다: 판정기 규칙 이름, 탐지 규칙, 회수 상태, 복구 사본 버전. 확인하지 못한 항목은 `not_run`으로 표시하고 메모 본문은 표시하지 않습니다. 화면 문구는 통과 근거가 아닙니다.
+
+### 재시험 표
+`docs/RETEST_TABLE.md`와 `npm run retest:table`로 정상·금지 요청의 기대 결과, 실제 API 결과, 요청 ID, 확인 시각을 한 표로 만듭니다. 41종 시험은 **미실행**이며 통과로 처리하지 않았습니다.
+
+### 설치·실행·중지·복구 (검사한 커밋 기준)
+1. 설치: `npm install` (Node 22 이상). 로컬 화면: `npm run build -- --local`.
+2. 배포·실행: Vercel 프로젝트에 이 저장소를 연결합니다. 환경변수 이름: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `REGISTERED_DEVICE_IDS`. 값은 Vercel 비밀 입력란에만 넣고 저장소에 올리지 않습니다.
+3. 연습 시험: `npm run decider:test`, `npm run detect:test`, `npm run fixture:7`, `npm run policy:check`.
+4. 중지: Vercel에서 배포를 내리거나 `REGISTERED_DEVICE_IDS`를 비우면 자료 API가 403으로 모든 요청을 거부합니다.
+5. 복구: 10단계의 `POST /api/restore` 절차(복원 전 `npm run policy:check`로 사본 검증)를 따릅니다.
+
+위 실행 명령들은 이 변경 작업에서 **미실행**입니다.
