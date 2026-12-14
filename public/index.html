@@ -42,6 +42,12 @@
       <p>앱을 설치했다는 표시만으로 기기가 확인되지는 않습니다. 등록 기기 여부는 서버와 판정기가 정합니다. 오프라인에서는 보호 자료를 볼 수 없습니다.</p>
       <div class="row"><button id="recheck" type="button">승인 상태 다시 확인</button></div>
     </section>
+    <section id="ops" class="card" hidden>
+      <strong>탈환 작전실</strong>
+      <span id="opsState" role="status">서버 요약을 아직 불러오지 않았습니다.</span>
+      <pre id="opsView"></pre>
+      <div class="row"><button id="opsLoad" type="button">서버 요약 불러오기</button></div>
+    </section>
     <section id="app" hidden>
       <div class="row"><span id="who"></span><button id="logout" type="button">로그아웃</button></div>
       <form id="add">
@@ -86,6 +92,7 @@
       $('auth').hidden = !!session;
       $('app').hidden = true;
       $('device').hidden = !session;
+      $('ops').hidden = !session;
       if (session) { $('who').textContent = '로그인됨'; checkDevice(); } else { $('notes').replaceChildren(); }
     }
     // 승인 여부는 서버가 정합니다. 브라우저의 설치 표시나 버튼만으로 자료를 열지 않습니다.
@@ -147,6 +154,17 @@
         await authCall('signup', { email: $('email').value.trim(), password: $('password').value });
         say('가입했습니다. 이메일 확인이 필요하면 메일의 링크를 누른 뒤 로그인하세요.');
       } catch (error) { say('가입 실패: ' + error.message); }
+    };
+    // 작전실은 /api/status의 실제 응답만 그대로 보여 줍니다. 화면 문구를 통과 근거로 쓰지 않으며 메모 본문은 표시하지 않습니다.
+    $('opsLoad').onclick = async () => {
+      if (!session) return;
+      try {
+        const response = await fetch('/api/status', { headers: { Authorization: 'Bearer ' + session.access_token } });
+        if (!response.ok) { $('opsState').textContent = '서버가 요약을 거부했습니다 (HTTP ' + response.status + ').'; return; }
+        const data = await response.json();
+        $('opsView').textContent = JSON.stringify(data, null, 2);
+        $('opsState').textContent = '서버 응답을 그대로 표시했습니다. not_run은 미실행입니다.';
+      } catch { $('opsState').textContent = '서버 요약을 불러오지 못했습니다.'; }
     };
     $('recheck').onclick = () => { if (session) checkDevice(); };
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
